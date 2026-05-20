@@ -7,17 +7,21 @@ import (
 	"github.com/luigitni/simpledb/storage"
 )
 
+// Write Ahead Log 实现
 type WalWriter struct {
 	fm           *file.FileManager
 	logfile      string
 	logpage      *storage.Page
 	currentBlock storage.Block
-	latestLSN    int
+	// 最新的Log Sequence Number（日志序列号）
+	latestLSN int
+	// 最近保存的日志序列号
 	lastSavedLSN int
 	sync.Mutex
 }
 
 func NewWalWriter(fm *file.FileManager, logfile string) *WalWriter {
+	// 计算块数量
 	logsize := fm.Size(logfile)
 
 	logpage := storage.NewPage()
@@ -34,6 +38,7 @@ func NewWalWriter(fm *file.FileManager, logfile string) *WalWriter {
 		// empty log, create a new one
 		man.currentBlock = man.appendNewBlock()
 	} else {
+		// 读取最新的块到页中
 		man.currentBlock = storage.NewBlock(logfile, logsize-1)
 		fm.Read(man.currentBlock, logpage)
 	}
@@ -53,6 +58,7 @@ func (man *WalWriter) flush() {
 // If the requested LSN is greater than the latest dumped
 // we need to access the disk and flush.
 func (man *WalWriter) Flush(lsn int) {
+	// 仅在请求的日志序列号大于最近已保存的时候，才需要访问磁盘然后刷新
 	if lsn >= man.lastSavedLSN {
 		man.flush()
 	}
@@ -83,19 +89,26 @@ func (man *WalWriter) Iterator() *WalIterator {
 //	      ^-----------------------------^
 //	file.IntBytes               value of recpos
 func (man *WalWriter) Append(records []byte) int {
+	// 写操作加锁
 	man.Lock()
 	defer man.Unlock()
 
 	// boundary contains the offset of the most recently added record
+	// 从页头读取剩余可用空间
 	spaceLeft := man.logpage.GetFixedLen(0, storage.SizeOfOffset).AsOffset()
 
+	// 计算写入占用的空间
 	recsize := storage.Offset(len(records))
 
+	// 计算基于长度前缀法写入的内容占用的空间
 	bytesneeded := recsize + storage.SizeOfInt
 
 	// if the bytes needed to insert the record, PLUS the page header, are larger than the space left
 	// the record won't fit.
 	// In this case, flush the current page and move to the next block
+
+	// 如果块剩余空间不足容纳写入的内容，则刷新当前页，并移动到下一个块
+	// 此处的 storage.SizeOfOffset 是因为页头部占用了两个字节
 	if bytesneeded+storage.SizeOfOffset > spaceLeft {
 		man.flush()
 		man.currentBlock = man.appendNewBlock()
@@ -103,12 +116,15 @@ func (man *WalWriter) Append(records []byte) int {
 	}
 
 	// compute the leading byte from where the record will start
+	// 计算写入的其实位置
 	recpos := spaceLeft - bytesneeded
 	// note that the page is writing data starting from the end of the buffer
 	// moving towards the head
+	// 将日志内容写入到页中
 	man.logpage.WriteRawVarlen(recpos, records)
 
 	// update the header with the new position of the record
+	// 更新页头的可用空间
 	man.logpage.SetFixedlen(0,
 		storage.SizeOfOffset,
 		storage.IntegerToFixedLen[storage.Offset](storage.SizeOfOffset, recpos),
@@ -116,6 +132,7 @@ func (man *WalWriter) Append(records []byte) int {
 
 	// todo: write the LSN into the record
 	// do this when reworking the WAL
+	// 序列编号+1
 	man.latestLSN++
 	return man.latestLSN
 }
@@ -127,6 +144,7 @@ func (man *WalWriter) appendNewBlock() storage.Block {
 	block := man.fm.Append(man.logfile)
 
 	// write the size of the block into the page header
+	// 将 block 的大小写入到页头部，占用2字节，即该块可用的空间大小
 	man.logpage.SetFixedlen(
 		0,
 		storage.SizeOfOffset,
@@ -134,6 +152,7 @@ func (man *WalWriter) appendNewBlock() storage.Block {
 	)
 
 	// write the logpage into the newly created block
+	// 将页内容写入到块对应的文件区域
 	man.fm.Write(block, man.logpage)
 	return block
 }

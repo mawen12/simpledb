@@ -15,8 +15,11 @@ const (
 	port = ":8765"
 )
 
+// 生命周期接口
 type hook interface {
+	// 启动
 	OnStart() error
+	// 结束
 	OnEnd() error
 }
 
@@ -50,6 +53,7 @@ func run() error {
 		return err
 	}
 
+	// 响应中断
 	quit := make(chan os.Signal, 1)
 	signal.Notify(quit, syscall.SIGINT, syscall.SIGTERM)
 
@@ -57,10 +61,12 @@ func run() error {
 	go func() {
 		if err := conn.Listen(ctx, port, db); err != nil {
 			fmt.Fprintf(os.Stderr, "connection error: %s\n", err)
+			// 向中断队列推送
 			quit <- syscall.SIGTERM
 		}
 	}()
 
+	// 等待
 	<-quit
 	canc()
 

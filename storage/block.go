@@ -9,6 +9,7 @@ const EOF = Long(math.MaxUint64)
 
 type BlockID string
 
+// 块代表文件上指定的一个区域，该区域是按照 number 整齐划分的
 type Block struct {
 	id       BlockID
 	filename string

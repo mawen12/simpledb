@@ -28,6 +28,7 @@ type DB struct {
 	mdm *engine.MetadataManager
 }
 
+// 创建并启动数据库，检查未结束的事务，并进行回滚
 func NewDB() (*DB, error) {
 	fm := file.NewFileManager(defaultPath, blockSize)
 	lm := wal.NewWalWriter(fm, defaultLogFile)

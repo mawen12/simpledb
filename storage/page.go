@@ -254,6 +254,7 @@ func (p *Page) SetFixedlen(offset Offset, size Offset, val FixedLen) {
 	from := offset
 	to := offset + Offset(size)
 	runtimeAssert(to <= PageSize, "SetFixedLen: out of bounds (from: %d to: %d)", from, to)
+	// 将val写入到[from:to]
 	copy(p.buf[from:to], val)
 }
 
@@ -299,6 +300,7 @@ func FixedLenToInteger[V Integer](val FixedLen) V {
 	return n
 }
 
+// 将一个整数的内存二进制表示转换为字节切片
 func IntegerToFixedLen[V Integer](size Offset, val V) FixedLen {
 	return unsafe.Slice((*byte)(unsafe.Pointer(&val)), int(size))
 }
