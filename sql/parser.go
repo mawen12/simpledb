@@ -43,14 +43,17 @@ func (p Parser) Parse() (Command, error) {
 		return cmd, nil
 	}
 
+	// DML#Select
 	if p.isQuery() {
 		return p.Query()
 	}
 
+	// DML#INSERT/UPDATE/DELETE
 	if p.isDML() {
 		return p.dml()
 	}
 
+	// DDL#CREATE/ALERT/DROP/TRUNCATE
 	return p.ddl()
 }
 

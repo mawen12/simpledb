@@ -83,6 +83,7 @@ type Transaction interface {
 
 // nextTxNum generates transaction ids
 func nextTxNum() storage.TxID {
+	// 并发安全的线程ID生成器
 	return storage.TxID(atomic.AddUint32(&lastTxNum, 1))
 }
 

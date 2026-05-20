@@ -26,6 +26,7 @@ func newViewManager(tm *tableManager) *viewManager {
 }
 
 func (vm viewManager) init(trans tx.Transaction) error {
+	// CREATE TABLE view ( name 4, def 5 )
 	schema := newSchema()
 	schema.addField(fieldViewName, storage.NAME)
 	schema.addField(fieldViewDef, storage.TEXT)

@@ -47,12 +47,15 @@ func logStart(lm logManager, txnum storage.TxID) int {
 	return lm.Append(buf)
 }
 
+// writeStart <1><4>
 func writeStart(dst []byte, txnum storage.TxID) {
 	rbuf := recordBuffer{bytes: dst}
+	// 写入 start 标识，占用1位
 	rbuf.writeFixedLen(
 		storage.SizeOfTinyInt,
 		storage.IntegerToFixedLen[storage.TinyInt](storage.SizeOfTinyInt, storage.TinyInt(START)),
 	)
+	// 写入 事务编号，占用4位
 	rbuf.writeFixedLen(
 		storage.SizeOfTxID,
 		storage.IntegerToFixedLen[storage.TxID](storage.SizeOfTxID, txnum),

@@ -13,6 +13,7 @@ import (
 
 var currentSessionID int64
 
+// 支持并发，创建64位的sessionId
 func nextSessionID() int {
 	v := atomic.AddInt64(&currentSessionID, 1)
 	return int(v)
@@ -90,15 +91,19 @@ func (s *session) tx() tx.Transaction {
 	return s.currentTx
 }
 
+// 非并发方法
 func (s *session) processInput(ctx context.Context, cmd string) (fmt.Stringer, error) {
 	switch cmd {
+		// 对于 exit 命令，退出当前 session
 	case "exit":
 		return toStringer("bye!\n"), io.EOF
 	default:
+		// 记录开始时间，用于测量SQL执行耗时
 		start := time.Now()
 
+		// 使用 parse 解析SQL命令字符串
 		parser := sql.NewParser(cmd)
-
+		
 		data, err := parser.Parse()
 		if err != nil {
 			return nil, err

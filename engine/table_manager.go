@@ -55,12 +55,14 @@ type tableManager struct {
 }
 
 func newTableManager() *tableManager {
+	// CREATE TABLE tables ( name 4, columns 1 )
 	tablesCatalog := newSchema()
 	tablesCatalog.addField(tableCatalogNameField, storage.NAME)
 	tablesCatalog.addField(tableCatalogNumColumnField, storage.SMALLINT)
 
 	tablesCatalogLayout := NewLayout(tablesCatalog)
 
+	// CREATE TABLE fields ( name 4, table_name 4, type_id 1, type_name 4, field_size 1, field_index 1 )
 	fieldsCatalog := newSchema()
 	// name of the field
 	fieldsCatalog.addField(fieldsCatalogNameField, storage.NAME)

@@ -97,6 +97,7 @@ type indexManager struct {
 const indexCatalogEntrySize = storage.SizeOfName * 3
 
 func indexCatalogSchema() Schema {
+	// CREATE TABLE index ( name 4, table_name 4, field_name 4 )
 	schema := newSchema()
 	schema.addField(idxCatalogNameField, storage.NAME)
 	schema.addField(idxCatalogTableField, storage.NAME)
