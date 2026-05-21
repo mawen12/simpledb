@@ -27,23 +27,30 @@ type Plan interface {
 
 // tablePlan obtains its cost estimates directly from the metadata manager.
 type tablePlan struct {
-	tx        tx.Transaction
+	// 本次事务
+	tx tx.Transaction
+	// 所访问的表名
 	tableName string
-	layout    Layout
-	info      statInfo
+	// 表对应的字段布局
+	layout Layout
+	// 表中记录的统计信息
+	info statInfo
 }
 
 func newTablePlan(tx tx.Transaction, table string, md *MetadataManager) (tablePlan, error) {
+	// 读取该表的结构
 	layout, err := md.layout(table, tx)
 	if err != nil {
 		return tablePlan{}, err
 	}
 
+	// 读取该表的统计信息
 	statInfo, err := md.statInfo(table, layout, tx)
 	if err != nil {
 		return tablePlan{}, err
 	}
 
+	// 创建 tablePlan
 	return tablePlan{
 		tx:        tx,
 		tableName: table,

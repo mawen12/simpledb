@@ -2,7 +2,7 @@
 
 ## DDL
 
-全称：`Data Defintion Language`，即数据定义语言，分为：
+全称：`Data Defintion Language`，即数据定义语言，用于操作元信息,分为：
 - `CREATE`
 - `ALERT`
 - `DROP`
@@ -11,7 +11,7 @@
 
 ## DML
 
-全称：`Data Manipulation Language`，即数据操作语言，分为：
+全称：`Data Manipulation Language`，即数据操作语言，用于操作表数据,分为：
 - `SELECT`
 - `UPDATE`
 - `DELETE`

@@ -62,6 +62,7 @@ func (db *DB) Close() {
 	db.fm.Close()
 }
 
+// 开始一个事务
 func (db *DB) NewTx() tx.Transaction {
 	return tx.NewTx(db.fm, db.lm, db.bm)
 }
@@ -70,10 +71,13 @@ func (db *DB) NewTx() tx.Transaction {
 // To the extents of playing with the database, this is good enough for the moment.
 func (db *DB) Exec(x tx.Transaction, cmd sql.Command) (fmt.Stringer, error) {
 	switch cmd.Type() {
+	// SELECT 语句
 	case sql.CommandTypeQuery:
 		return db.RunQuery(x, cmd.(sql.Query))
+	// DML,	UPDATE/DELETE/INSERT
 	case sql.CommandTypeDML:
 		return db.ExecDML(x, cmd)
+	// DDL, CREATE/ALERT/DROP/TRUNCATE
 	case sql.CommandTypeDDL:
 		return db.ExecDDL(x, cmd)
 	}
@@ -82,14 +86,17 @@ func (db *DB) Exec(x tx.Transaction, cmd sql.Command) (fmt.Stringer, error) {
 }
 
 func (db *DB) RunQuery(x tx.Transaction, q sql.Query) (fmt.Stringer, error) {
+	// plan -> scan -> row
 	run := func() (Rows, error) {
 		planner := engine.NewHeuristicsQueryPlanner(db.mdm)
 
+		// 创建计划
 		plan, err := planner.CreatePlan(q, x)
 		if err != nil {
 			return Rows{}, err
 		}
 
+		// 开始扫描
 		scan, err := plan.Open()
 		if err != nil {
 			return Rows{}, err

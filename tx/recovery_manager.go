@@ -35,6 +35,7 @@ func newRecoveryManagerForTx(tx Transaction, txnum storage.TxID, lm logManager, 
 		tx:    tx,
 		txnum: txnum,
 	}
+	// 写入 START 日志
 	logStart(lm, txnum)
 	return man
 }

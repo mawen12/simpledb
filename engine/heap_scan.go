@@ -53,6 +53,7 @@ func newTableScan(tx tx.Transaction, tablename string, layout Layout) *tableScan
 	return ts
 }
 
+// BeforeFirst 移动到开头
 func (ts *tableScan) BeforeFirst() error {
 	ts.moveToBlock(0)
 	return nil

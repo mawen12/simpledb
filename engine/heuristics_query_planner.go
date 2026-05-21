@@ -24,7 +24,9 @@ func NewHeuristicsQueryPlanner(mdm *MetadataManager) HeuristicsQueryPlanner {
 func (hqp HeuristicsQueryPlanner) CreatePlan(data sql.Query, x tx.Transaction) (Plan, error) {
 	var planners []*tablePlanner
 	// create a table planner for each table contained in the query
+	// 读取查询的表
 	for _, tname := range data.Tables() {
+		// 创建 TablePlan
 		planner, err := newTablePlanner(x, tname, data.Predicate(), hqp.mdm)
 		if err != nil {
 			return nil, err
@@ -34,6 +36,7 @@ func (hqp HeuristicsQueryPlanner) CreatePlan(data sql.Query, x tx.Transaction) (
 	}
 
 	// choose the lowest-size plan to begin the join order
+	// 创建 IndexSelectPlan
 	plan, planners := lowestSelectPlan(planners)
 
 	for {
@@ -42,19 +45,23 @@ func (hqp HeuristicsQueryPlanner) CreatePlan(data sql.Query, x tx.Transaction) (
 		}
 
 		var p Plan
+		// 创建 JoinPlan
 		p, planners = lowestJoinPlan(planners, plan)
 		if p != nil {
 			plan = p
 		} else {
+			// 创建 ProductPlan
 			plan, planners = lowestProductPlan(planners, plan)
 		}
 	}
 
+	// 创建 ProjectPlan
 	proj := newProjectPlan(plan, data.Fields())
 	if data.OrderByFields() == nil {
 		return proj, nil
 	}
 
+	// 创建 SortPlan
 	return newSortPlan(x, proj, data.OrderByFields()), nil
 }
 
@@ -63,6 +70,7 @@ func lowestSelectPlan(planners []*tablePlanner) (Plan, []*tablePlanner) {
 	var bestPlan Plan
 	bi := -1
 	for i, planner := range planners {
+		// 
 		plan := planner.makeSelectPlan()
 		if bestPlan == nil || plan.RecordsOutput() < bestPlan.RecordsOutput() {
 			bestPlan = plan
@@ -186,6 +194,7 @@ func (tp tablePlanner) makeSelectPlan() Plan {
 func (tp tablePlanner) makeIndexSelectPlan() Plan {
 	for field, ii := range tp.indexes {
 		if val, ok := tp.predicate.EquatesWithConstant(field); ok {
+			// 创建 IndexSelectPlan
 			return NewIndexSelectPlan(tp.plan, ii, val)
 		}
 	}
