@@ -194,6 +194,7 @@ func (p Parser) insert() (InsertCommand, error) {
 	return NewInsertCommand(table, fields, constants), nil
 }
 
+// fieldList 递归读取字段列表
 func (p Parser) fieldList() ([]string, error) {
 	var list []string
 	v, err := p.field()
@@ -209,6 +210,7 @@ func (p Parser) fieldList() ([]string, error) {
 
 	p.eatTokenType(TokenComma)
 
+	// 递归读取
 	others, err := p.fieldList()
 	if err != nil {
 		return nil, err

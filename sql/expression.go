@@ -10,6 +10,7 @@ type Schema interface {
 	HasField(fieldName string) bool
 }
 
+// Expression 表达式,其中两个是互斥的,要么val,要么fname
 type Expression struct {
 	val   storage.Value
 	fname string

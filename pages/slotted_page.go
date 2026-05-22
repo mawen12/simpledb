@@ -786,7 +786,7 @@ func (p *SlottedPage) RecordsFit(size ...storage.Offset) (bool, error) {
 		}
 
 		tot += rs
-		tot +=  + sizeOfHeaderEntry
+		tot += +sizeOfHeaderEntry
 	}
 
 	available := header.freeSpaceAvailable()

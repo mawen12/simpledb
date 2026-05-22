@@ -10,6 +10,7 @@ import (
 
 var lastTxNum uint32 = uint32(storage.TxIDStart)
 
+// 事务中读操作申请 S lock,写操作申请 X lock,在事务的生命周期中,会持续写入 log record
 type Transaction interface {
 	// Id returns the transaction id
 	Id() storage.TxID
@@ -42,8 +43,9 @@ type Transaction interface {
 	Unpin(blockID storage.Block)
 
 	// Fixedlen returns the fixedLen value stored at the specified offset of the specified block.
-	// It first attempts to obtrain an Slock on the block and then it calls the buffer to retrieve the value.
+	// It first attempts to obtrain an S lock on the block and then it calls the buffer to retrieve the value.
 	// Returns ErrLockAcquisitionTimeout if the Slock can't be acquired
+	// Fixedlen 从特定 block 读取指定偏移范围的值,事务中操作需要先申请 slock,即读锁
 	Fixedlen(blockID storage.Block, offset storage.Offset, size storage.Offset) (storage.FixedLen, error)
 
 	// Varlen returns the varlen value stored at offset of the given block.

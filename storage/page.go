@@ -88,6 +88,10 @@ func (v Varlen) String() string {
 // The original string is copied into the Varlen's byte slice
 // This could allocate a new byte slice and copies the string into it
 // The allocation's decision depends on the append semantics of the Go runtime
+
+// NewVarlenFromGoString 将一个字符串在前面追加4-bytes的长度,并返回
+// 例如 "Hello" => [72 101 108 108 111] => [5 0 0 0 72 101 108 108 111]
+// 前面 [5 0 0 0] 就是写入的长度
 func NewVarlenFromGoString(s string) Varlen {
 	b := append(IntegerToFixedLen[Int](SizeOfInt, Int(len(s))), []byte(s)...)
 	return Varlen(b)

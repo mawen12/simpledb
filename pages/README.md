@@ -11,7 +11,6 @@ The page header stores the following metadata:
 3. Number of Slots (SmallInt) - tracks active record slots
 4. Free Space End (SmallInt) - points to the end of free space
 5. Special Space Start (Offset) - marks the beginning of special storage area
-
 6. Entries Array - array of slot entries, each containing:
    - Record offset (2 bytes)
    - Record length (2 bytes) 

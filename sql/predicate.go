@@ -28,6 +28,7 @@ func newPredicateWithTerm(t Term) Predicate {
 	return Predicate{terms: ts}
 }
 
+// CojoinWith 合并其他的 TERM
 func (p *Predicate) CojoinWith(other Predicate) {
 	p.terms = append(p.terms, other.terms...)
 }

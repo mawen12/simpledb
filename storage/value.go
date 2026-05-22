@@ -32,6 +32,8 @@ func ValueFromGoString(s string) Value {
 	return VarlenToBytes(varlen)
 }
 
+// 将值进行长度前缀编码
+// 比如 size = SizeOfInt, i = 10 => [10 0 0 0]
 func ValueFromInteger[V Integer](size Offset, i V) Value {
 	return Value(IntegerToFixedLen(size, i))
 }

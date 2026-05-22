@@ -30,6 +30,7 @@ type tableScan struct {
 	currentSlot storage.SmallInt
 }
 
+// 根据表名和结构实现record读取
 func newTableScan(tx tx.Transaction, tablename string, layout Layout) *tableScan {
 	fname := tablename + ".tbl"
 
@@ -39,6 +40,7 @@ func newTableScan(tx tx.Transaction, tablename string, layout Layout) *tableScan
 		fileName: fname,
 	}
 
+	// 该文件具有的块数量
 	size, err := tx.Size(fname)
 	if err != nil {
 		panic(err)

@@ -1,6 +1,9 @@
 package storage
 
-import "testing"
+import (
+	"strconv"
+	"testing"
+)
 
 func TestWriteFixedLen(t *testing.T) {
 	page := NewPage()
@@ -181,4 +184,20 @@ func TestWriteVarlen(t *testing.T) {
 			offset += Offset(SizeOfStringAsVarlen(v))
 		}
 	})
+}
+
+func TestVallenStr(t *testing.T) {
+	content := "Hello"
+	ret := NewVarlenFromGoString(content)
+	t.Log("source", len(content), []byte(content))
+	t.Log("ret", len(ret), []byte(ret))
+	t.Log("bytes", VarlenToBytes(ret))
+}
+
+func TestVallenInt(t *testing.T) {
+	content := 20
+	bs := strconv.Itoa(content)
+	ret := ValueFromInteger(SizeOfInt, Int(content))
+	t.Log("source", len(bs), []byte(bs))
+	t.Log("ret", len(ret), []byte(ret))
 }
